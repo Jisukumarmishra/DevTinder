@@ -5,10 +5,6 @@ const {userAuth} = require("../middlewares/auth");
 const {Chat} =  require("../models/chat");
 
 chatRouter.get("/chat/:targetUserId", userAuth, async (req, res) => {
- 
-
- const { targetUserId } = req.params;
- const userId = req.user._id;
  try {
   const { targetUserId } = req.params;
     const userId = req.user._id;

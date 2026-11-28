@@ -118,11 +118,9 @@ const onlineUsers = new Map();
     console.log(error);
   }
 
- 
-  
  });
 
- socket.on("disconnect", () => {
+ socket.on("disconnect", async () => {
   const userSockets = onlineUsers.get(userId);
     if (userSockets) {
       userSockets.delete(socket.id);
