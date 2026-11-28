@@ -129,6 +129,8 @@ const onlineUsers = new Map();
       if (userSockets.size === 0) {
         onlineUsers.delete(userId);
         const lastSeen = new Date();
+        await User.findByIdAndUpdate(userId, { lastSeen });
+        io.emit("userLastSeen", { userId, lastSeen });
       }
     }
     io.emit("onlineUsers", Array.from(onlineUsers.keys()));
