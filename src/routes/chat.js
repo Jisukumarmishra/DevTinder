@@ -5,12 +5,20 @@ const {userAuth} = require("../middlewares/auth");
 const {Chat} =  require("../models/chat");
 
 chatRouter.get("/chat/:targetUserId", userAuth, async (req, res) => {
+ 
+
  const { targetUserId } = req.params;
  const userId = req.user._id;
  try {
-  let chat = await Chat.findOne({
-    participants: { $all: [userId, targetUserId]}
-  }).populate({
+  const { targetUserId } = req.params;
+    const userId = req.user._id;
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 20;
+    const skip = page * limit;
+  let chat = await Chat.findOne(
+    { participants: { $all: [userId, targetUserId]} },
+    { messages: { $slice: [-skip, limit] } }
+  ).populate({
     path: "messages.senderId",
     select: "firstName lastName"
   });
@@ -21,7 +29,11 @@ chatRouter.get("/chat/:targetUserId", userAuth, async (req, res) => {
     });
     await chat.save();
   }
-  res.json(chat);
+  res.json({
+      messages: chat.messages,
+      hasMore: chat.messages.length === limit,
+    });
+  // res.json(chat);
  } catch (error) {
 
   console.error(error);
