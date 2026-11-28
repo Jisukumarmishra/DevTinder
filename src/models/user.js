@@ -88,7 +88,12 @@ memberShipType: {
 
   skills: {
     type : [String]
-  }
+  },
+  
+  lastSeen: {
+  type: Date,
+  default: Date.now,
+},
 
 },{
   timestamps : true

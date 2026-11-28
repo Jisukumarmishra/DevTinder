@@ -2,6 +2,7 @@ const socket = require("socket.io");
 const crypto = require("crypto");
 const { Chat } = require("../models/chat");
 const ConnectionRequestModel = require("../models/connectionRequest");
+const User = require("../models/user")
 
 const getSecretRoomId = (userId, targetUserId ) => {
  return crypto.createHash("sha256").update([userId, targetUserId].sort().join("_")).digest("hex");
@@ -45,8 +46,19 @@ const intializeSocket = (server) => {
     next(new Error("Authentication error: Invalid token"));
   }
 });
+
+const onlineUsers = new Map();
  
+
+
  io.on("connection", (socket) => {
+  const userId = socket.userId.toString();  
+  // Mark user online
+    if (!onlineUsers.has(userId)) {
+      onlineUsers.set(userId, new Set());
+    }
+    onlineUsers.get(userId).add(socket.id);
+    io.emit("onlineUsers", Array.from(onlineUsers.keys()));
   // handle events 
   console.log("User Connected", socket.id)
 
@@ -111,7 +123,15 @@ const intializeSocket = (server) => {
  });
 
  socket.on("disconnect", () => {
-
+  const userSockets = onlineUsers.get(userId);
+    if (userSockets) {
+      userSockets.delete(socket.id);
+      if (userSockets.size === 0) {
+        onlineUsers.delete(userId);
+        const lastSeen = new Date();
+      }
+    }
+    io.emit("onlineUsers", Array.from(onlineUsers.keys()));
  });
 
 })
